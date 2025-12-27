@@ -2,6 +2,7 @@ package luonq;
 
 import com.intellij.ide.FileEditorProvider;
 import com.intellij.ide.SelectInContext;
+import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.editor.Editor;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.vfs.VirtualFile;
@@ -40,7 +41,7 @@ public class MySelectInContext implements SelectInContext {
 	}
 
 	@Override
-	@NotNull
+	@Nullable
 	public FileEditorProvider getFileEditorProvider() {
 		return null;
 	}
@@ -50,7 +51,9 @@ public class MySelectInContext implements SelectInContext {
 		PsiElement e = null;
 		if (myEditor != null) {
 			final int offset = myEditor.getCaretModel().getOffset();
-			PsiDocumentManager.getInstance(myProject).commitAllDocuments();
+			if (ApplicationManager.getApplication().isDispatchThread()) {
+				PsiDocumentManager.getInstance(myProject).commitAllDocuments();
+			}
 			e = getPsiFile().findElementAt(offset);
 		}
 		if (e == null) {

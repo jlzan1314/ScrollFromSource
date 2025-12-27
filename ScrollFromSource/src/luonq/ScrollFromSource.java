@@ -44,12 +44,15 @@ public class ScrollFromSource extends AnAction {
 	private void scrollFromFile(@NotNull PsiFile file, @Nullable Editor editor) {
 		final MySelectInContext selectInContext = new MySelectInContext(file, editor, myProject);
 
-		ProjectViewImpl projectView = (ProjectViewImpl) ProjectView.getInstance(myProject);
-		AbstractProjectViewPane currentProjectViewPane = projectView.getCurrentProjectViewPane();
-		if (currentProjectViewPane != null) {
-			SelectInTarget target = currentProjectViewPane.createSelectInTarget();
-			if (target != null && target.canSelect(selectInContext)) {
-				target.selectIn(selectInContext, false);
+		ProjectView projectView = ProjectView.getInstance(myProject);
+		if (projectView instanceof ProjectViewImpl) {
+			ProjectViewImpl projectViewImpl = (ProjectViewImpl) projectView;
+			AbstractProjectViewPane currentProjectViewPane = projectViewImpl.getCurrentProjectViewPane();
+			if (currentProjectViewPane != null) {
+				SelectInTarget target = currentProjectViewPane.createSelectInTarget();
+				if (target != null && target.canSelect(selectInContext)) {
+					target.selectIn(selectInContext, false);
+				}
 			}
 		}
 	}
